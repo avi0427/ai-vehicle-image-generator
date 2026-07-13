@@ -1,36 +1,214 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🚗 AI Vehicle Image Generator
 
-## Getting Started
+An enterprise-grade AI-powered vehicle visualization platform built with **Next.js 16**, **React**, **TypeScript**, **Tailwind CSS**, **Google Gemini AI**, and **Hugging Face Inference API**.
 
-First, run the development server:
+The application allows users to configure vehicle specifications, generates an optimized AI prompt, and produces high-quality AI-generated vehicle images through an intelligent image generation pipeline.
+
+---
+
+## ✨ Features
+
+- 🎨 AI-powered vehicle image generation
+- 🤖 Intelligent prompt optimization using Gemini AI
+- 🚘 Highly customizable vehicle configurator
+- 📥 Download generated images
+- 🔍 Fullscreen image preview
+- 📋 Copy generated prompt
+- 📤 Native share support
+- ⚡ Real-time generation progress
+- 🛡️ Type-safe architecture using TypeScript
+- 🏗️ Enterprise-ready service layer architecture
+- 📱 Responsive UI
+
+---
+
+## 🏗️ Tech Stack
+
+### Frontend
+
+- Next.js 16 (App Router)
+- React
+- TypeScript
+- Tailwind CSS
+- Framer Motion
+
+### AI Services
+
+- Google Gemini AI
+- Hugging Face Inference API (FLUX.1)
+
+### Architecture
+
+- Context API
+- Custom Hooks
+- Service Layer
+- Shared Type System
+
+---
+
+## 📁 Project Structure
+
+```text
+src
+│
+├── app/
+│   ├── api/
+│   ├── configurator/
+│   └── page.tsx
+│
+├── components/
+│   ├── configurator/
+│   ├── hero/
+│   ├── loading/
+│   ├── result/
+│   └── ui/
+│
+├── context/
+│
+├── hooks/
+│
+├── lib/
+│
+└── types/
+```
+
+---
+
+## 🚀 Getting Started
+
+### Clone Repository
+
+```bash
+git clone https://github.com/avi0427/ai-vehicle-image-generator.git
+```
+
+### Navigate
+
+```bash
+cd ai-vehicle-image-generator
+```
+
+### Install Dependencies
+
+```bash
+npm install
+```
+
+### Configure Environment Variables
+
+Create a `.env.local` file.
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+
+HUGGINGFACE_API_KEY=your_huggingface_api_key
+```
+
+### Start Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Application will be available at:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 🏛️ Architecture
 
-To learn more about Next.js, take a look at the following resources:
+```
+User
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+      │
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+      ▼
 
-## Deploy on Vercel
+Vehicle Configurator
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+      │
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+      ▼
+
+Context API
+
+      │
+
+      ▼
+
+Prompt Service
+
+      │
+
+      ▼
+
+Gemini AI
+
+      │
+
+      ▼
+
+Image Service
+
+      │
+
+      ▼
+
+Hugging Face API
+
+      │
+
+      ▼
+
+Generated Vehicle Image
+```
+
+---
+
+## 📸 Screenshots
+
+> Screenshots will be added soon.
+
+---
+
+## ✅ Production Features
+
+- Optimized API routes
+- Shared type system
+- Modular architecture
+- Request validation
+- Error handling
+- Loading states
+- Timeout protection
+- Enterprise folder structure
+
+---
+
+## 🔮 Future Improvements
+
+- User authentication
+- Image history
+- Cloud image storage
+- Prompt templates
+- Theme support
+- Vehicle comparison
+- Gallery
+- Image upscaling
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+---
+
+## 👨‍💻 Author
+
+**Ankit Kanaujiya**
+
+GitHub:
+https://github.com/avi0427
