@@ -2,7 +2,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 
-const MODEL_ID = "black-forest-labs/FLUX.1-dev";
+const MODEL_ID = "black-forest-labs/FLUX.1-schnell";
 const MAX_PROMPT_LENGTH = 4000;
 const REQUEST_TIMEOUT = 60000;
 
