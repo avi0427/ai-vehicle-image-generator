@@ -1,12 +1,11 @@
 // src/app/api/generate-image/route.ts
 
 import { NextRequest, NextResponse } from "next/server";
+import { InferenceClient } from "@huggingface/inference";
 
 const MODEL_ID = "black-forest-labs/FLUX.1-schnell";
 const MAX_PROMPT_LENGTH = 4000;
-const REQUEST_TIMEOUT = 60000;
-
-const HUGGINGFACE_API_URL = `https://router.huggingface.co/hf-inference/models/${MODEL_ID}`;
+const REQUEST_TIMEOUT = 60_000;
 
 interface GenerateImageRequest {
   prompt: string;
@@ -31,24 +30,44 @@ function errorResponse(message: string, status: number) {
 
 export async function POST(request: NextRequest) {
   try {
+    // ----------------------------------------
+    // 1. Check Hugging Face API key
+    // ----------------------------------------
+
     const apiKey = process.env.HUGGINGFACE_API_KEY;
 
     if (!apiKey) {
+      console.error(
+        "[generate-image] HUGGINGFACE_API_KEY is not configured.",
+      );
+
       return errorResponse(
         "HUGGINGFACE_API_KEY is not configured.",
         503,
       );
     }
 
-    const body: Partial<GenerateImageRequest> = await request.json();
+    // ----------------------------------------
+    // 2. Read request body
+    // ----------------------------------------
+
+    const body: Partial<GenerateImageRequest> =
+      await request.json();
 
     const prompt =
       typeof body.prompt === "string"
         ? body.prompt.trim()
         : "";
 
+    // ----------------------------------------
+    // 3. Validate prompt
+    // ----------------------------------------
+
     if (!prompt) {
-      return errorResponse("Prompt is required.", 400);
+      return errorResponse(
+        "Prompt is required.",
+        400,
+      );
     }
 
     if (prompt.length > MAX_PROMPT_LENGTH) {
@@ -58,90 +77,78 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // ----------------------------------------
+    // 4. Create Hugging Face client
+    // ----------------------------------------
+
+    const client = new InferenceClient(apiKey);
+
+    // ----------------------------------------
+    // 5. Generate image
+    // ----------------------------------------
+
     const controller = new AbortController();
 
     const timeout = setTimeout(() => {
       controller.abort();
     }, REQUEST_TIMEOUT);
 
-    let response: Response;
+    let image: Blob;
 
     try {
-      response = await fetch(HUGGINGFACE_API_URL, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+      image = await client.textToImage(
+        {
+          model: MODEL_ID,
           inputs: prompt,
-          options: {
-            wait_for_model: true,
-          },
-        }),
-        signal: controller.signal,
-      });
+          provider: "fal-ai",
+        },
+        {
+          signal: controller.signal,
+        },
+      );
     } finally {
       clearTimeout(timeout);
     }
 
-    // -------------------------------
-    // Handle Hugging Face Errors
-    // -------------------------------
-    if (!response.ok) {
-      let errorMessage = `Hugging Face API returned ${response.status}`;
+    // ----------------------------------------
+    // 6. Validate generated image
+    // ----------------------------------------
 
-      try {
-        const errorJson = await response.json();
-
-        if (typeof errorJson?.error === "string") {
-          errorMessage = errorJson.error;
-        } else if (typeof errorJson?.message === "string") {
-          errorMessage = errorJson.message;
-        } else {
-          errorMessage = JSON.stringify(errorJson);
-        }
-      } catch {
-        try {
-          errorMessage = await response.text();
-        } catch {
-          // Ignore
-        }
-      }
-
-      console.error("[HuggingFace Error]", errorMessage);
-
-      return errorResponse(errorMessage, response.status);
-    }
-
-    // -------------------------------
-    // Validate Response Type
-    // -------------------------------
-    const contentType =
-      response.headers.get("content-type") ?? "";
-
-    if (!contentType.startsWith("image/")) {
-      const body = await response.text();
-
-      console.error("[Unexpected Response]", body);
-
+    if (!image) {
       return errorResponse(
         "Hugging Face did not return an image.",
         500,
       );
     }
 
-    const imageBuffer = await response.arrayBuffer();
+    // ----------------------------------------
+    // 7. Convert Blob to ArrayBuffer
+    // ----------------------------------------
+
+    const imageBuffer = await image.arrayBuffer();
+
+    // ----------------------------------------
+    // 8. Return image to frontend
+    // ----------------------------------------
 
     return new NextResponse(imageBuffer, {
       status: 200,
       headers: {
-        "Content-Type": contentType,
+        "Content-Type":
+          image.type || "image/png",
+
         "Cache-Control": "no-store",
       },
     });
   } catch (error) {
-    console.error("[generate-image]", error);
+    console.error(
+      "[generate-image]",
+      error,
+    );
+
+    // ----------------------------------------
+    // Timeout
+    // ----------------------------------------
 
     if (
       error instanceof DOMException &&
@@ -153,10 +160,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // ----------------------------------------
+    // Hugging Face / provider error
+    // ----------------------------------------
+
+    let errorMessage =
+      "Failed to generate image.";
+
+    if (error instanceof Error) {
+      errorMessage = error.message;
+    }
+
     return errorResponse(
-      error instanceof Error
-        ? error.message
-        : "Failed to generate image.",
+      errorMessage,
       500,
     );
   }
